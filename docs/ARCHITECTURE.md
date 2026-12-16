@@ -2,30 +2,25 @@
 
 ## Purpose
 
-`Trysac.EfcoreTemporalAudit` is a small, dependency-free .NET library: Change history for EF Core: who, when and what changed, soft delete and restoring an entity to a date
+`Trysac.EfcoreTemporalAudit` is a .NET library on top of EF Core that records a change history for entities saved through a `DbContext`, supports soft delete, and restores an entity to its state at a date. Its only dependencies are the EF Core packages listed in the README.
 
 ## Shape
 
 ```text
-caller code --> namespace Trysac.EfcoreTemporalAudit (src/)
+caller code --> DbContext (AddTemporalAudit / UseTemporalAudit)
                     |
-                    +-- static classes with pure functions; no I/O, no global mutable state
-                    +-- internal helpers (optional)
+                    +-- AuditInterceptor (SaveChangesInterceptor): writes AuditEntry rows
+                    +-- AuditReader extensions: GetHistoryAsync, GetStateAtAsync, RestoreAsync
+                    +-- AuditEntry (table AuditEntries), AuditOperation, PropertyChange
+                    +-- AuditInternals (internal helpers), AuditLimits (constants)
 ```
 
-- **Public API**: every `public` type and member of the assembly. `internal` types may change
-  without a major version.
-- **Errors**: invalid input throws an `ArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `<exception>`; null arguments throw
-  `ArgumentNullException`. The library never writes to the console or exits.
-- **Side effects**: none. If a feature needs I/O, accept a `Stream`, a `TextReader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/Check/` is the single definition of the gates; `fabrica.json` tells the factory and CI how
-to run it. See [TESTING.md](TESTING.md).
+- **Public API**: the `public` types and members of `src/`. `AuditInternals` is `internal`.
+- **Errors**: `AuditException` carries a stable `Code`. `BlankInputException` derives from `ArgumentException`. Null arguments throw `ArgumentNullException`. The library does not write to the console.
+- **Write path**: `SavingChanges` captures added, modified and deleted entries and their values. Updates and deletes are written as `AuditEntry` objects in the same save. Soft deletes change `IsDeleted` and `DeletedAtUtc` to a modified state. Inserts are recorded in `SavedChanges`, after the store generates keys, through a second `SaveChanges`. An insert and its history row are therefore not in one transaction.
+- **Read path**: history is read with `AsNoTracking` from the `AuditEntries` set. State at a date replays the change sets in order.
+- **Failure path**: `SaveChangesFailed` discards pending inserts for the context.
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+No ADR files exist in this repository yet. Decisions are recorded in `docs/decisions/` when they are added.

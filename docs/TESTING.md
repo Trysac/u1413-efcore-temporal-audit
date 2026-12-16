@@ -3,34 +3,26 @@
 ## Running
 
 ```sh
-dotnet test Library.sln                # xUnit and FsCheck tests
-dotnet run --project scripts/Check --  # every gate, as CI and the factory run it
+dotnet test tests/Library.Tests.csproj
 ```
 
-## Policy
+The PostgreSQL suite runs only when the environment variable `POSTGRES_URL` is set to a connection string. Otherwise it writes a warning to standard error and returns without asserting.
 
-- Line coverage of the library (measured by coverlet) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`Assert.Throws`) and their messages.
-- Property tests (FsCheck `[Property]`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+## Test files
 
-## Tiers
+- `tests/AuditSuite.cs`: abstract base class with scenarios shared by every provider. Scenarios: insert writes history with user, time and values; a synchronous save records an update with only the changed properties; a synchronous insert is recorded; a no-op update writes nothing; soft delete hides the entity and records the delete; hard delete of a non-soft entity is recorded, restores to a date and rejects a date before creation; restore rebuilds state after several updates and a soft delete.
+- `tests/AuditSuite.cs` also defines `SqliteAuditTests` (in-memory SQLite connection, always runs) and `PostgresAuditTests` (requires `POSTGRES_URL`).
+- `tests/AuditTestModel.cs`: test model with `Customer` (soft-deletable), `Note` (hard-deleted), the `TestDb` context and `TestClock`, a `TimeProvider` with a settable time.
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Mark the test class or method
-  with `[Trait("Category", "conformance")]`; the tests gate filters the trait out
-  (`Category!=conformance`) unless `scripts/Check` runs with `FABRICA_CI=1`, while the lint gate
-  always compiles it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools
-  are installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download
-  against a pinned SHA-256), and tests return early with a clear message when their tool is
-  missing.
+## Coverage of the public API
+
+- Exercised: `UseTemporalAudit`, `AddTemporalAudit`, the interceptor's insert, update and delete paths, `GetHistoryAsync`, `GetStateAtAsync`, `RestoreAsync`, `AuditEntry.GetChanges`.
+- Not covered by any test in this repository: `Text.Normalize` and `BlankInputException`, the `value_too_large`, `history_too_large` and `corrupt_history` error paths, the `composite_key_unsupported` and `invalid_key` restore paths, and user truncation. There are no FsCheck property tests.
+
+## Status
+
+The test files have not been compiled or run in this snapshot. Results are pending measurement.
 
 ## Layout
 
-Tests live in `tests/` in the namespace `Trysac.EfcoreTemporalAudit.Tests`, one `*Tests.cs` class per
-area. Fixtures and golden files go in `tests/fixtures/` and are copied next to the test assembly
-(read them from `AppContext.BaseDirectory`).
+Tests live in `tests/` in the namespace `Trysac.EfcoreTemporalAudit.Tests`. The test project is `tests/Library.Tests.csproj`, which references `src/Library.csproj`. Fixtures would go in `tests/fixtures/`, which the project copies to the output directory; no fixtures exist yet.
