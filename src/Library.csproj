@@ -1,0 +1,24 @@
+<!-- Factory-owned file: agents must not edit it. Dependencies are added by the factory
+     (its scripts/AddDependency tool) at exact versions; shared settings live in
+     Directory.Build.props. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Trysac.EfcoreTemporalAudit</AssemblyName>
+    <RootNamespace>Trysac.EfcoreTemporalAudit</RootNamespace>
+    <PackageId>Trysac.EfcoreTemporalAudit</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Change history for EF Core: who, when and what changed, soft delete and restoring an entity to a date</Description>
+    <Authors>Miguel Gomez</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Trysac/u1413-efcore-temporal-audit</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Trysac/u1413-efcore-temporal-audit</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
