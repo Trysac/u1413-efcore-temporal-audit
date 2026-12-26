@@ -23,4 +23,5 @@ caller code --> DbContext (AddTemporalAudit / UseTemporalAudit)
 
 ## Decisions
 
-No ADR files exist in this repository yet. Decisions are recorded in `docs/decisions/` when they are added.
+- [0001: record architecture decisions](decisions/0001-record-architecture-decisions.md)
+- [0002: audit in a SaveChanges interceptor](decisions/0002-audit-in-a-save-changes-interceptor.md)
