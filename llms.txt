@@ -1,16 +1,15 @@
 # efcore-temporal-audit
 
-> Change history for EF Core: who, when and what changed, soft delete and restoring an entity to a date NuGet package `Trysac.EfcoreTemporalAudit`, namespace `Trysac.EfcoreTemporalAudit`, MIT
-> licensed, .NET >= 10, base class library only.
+> Change history for EF Core: who, when and what changed, soft delete and restoring an entity to a date. NuGet package `Trysac.EfcoreTemporalAudit`, namespace `Trysac.EfcoreTemporalAudit`, MIT licensed, .NET 10, depends on Microsoft.EntityFrameworkCore 10.0.16 and Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [README](README.md): problem, install, usage example, API summary
+- [Architecture](docs/ARCHITECTURE.md): shape of the library
+- [Testing](docs/TESTING.md): how to run the tests
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project record](docs/PROJECT.md): objective and scope
